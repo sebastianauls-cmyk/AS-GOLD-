@@ -28,6 +28,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Verify CSV formula-prefix escaping
+        run: node scripts/test_workspace_csv.mjs
       - name: Verify export-owner relation integrity in disposable Postgres
         run: node scripts/test_v160_export_owner_integrity.mjs
       - name: Verify complete primary-source refresh

@@ -5,6 +5,7 @@ import { OFFICE_EXPORT_RENDER_VERSION, createPptxBlob, createXlsxBlob } from './
 import { normalizeOutputLanguage, outputLanguageLabels } from '../language/outputLanguage.js'
 import { composeBilingualLetter } from '../language/bilingualLetter.mjs'
 import { roadmapExportBlocks } from './customerRoadmapExport.mjs'
+import { quoteWorkspaceCsvCell } from './workspaceCsv.mjs'
 
 function safeBase(value,fallback){
   return String(value||fallback).replace(/[^a-zA-Z0-9äöüÄÖÜß_-]/g,'_').slice(0,80)
@@ -107,7 +108,7 @@ export async function createWorkspaceExportArtifact({ref,type,data,copy,outputLa
     assertOfficeExportRenderer()
     return {blob:await createPptxBlob(rows),filename:base+'.pptx'}
   }
-  if(type==='csv'){const quote=value=>'"'+String(value??'').replace(/"/g,'""')+'"';return {blob:new Blob(['\uFEFF'+rows.map(row=>row.map(quote).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),filename:base+'.csv'}}
+  if(type==='csv')return {blob:new Blob(['\uFEFF'+rows.map(row=>row.map(quoteWorkspaceCsvCell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),filename:base+'.csv'}
   if(type==='txt')return {blob:new Blob([rows.map((row,index)=>index===0?row[0]:row[0]+': '+(row[1]||'')).join('\r\n\r\n')],{type:'text/plain;charset=utf-8'}),filename:base+'.txt'}
   throw new Error('Unsupported export format: '+type)
 }
