@@ -5,7 +5,7 @@ import {retrieveOfficialEvidence} from '../supabase/functions/_shared/verifiedRe
 const items=[
   {title:'BGH VIII ZR 71/05',url:'https://juris.bundesgerichtshof.de/cgi-bin/rechtsprechung/document.py?Art=en&Blank=1.pdf&Datum=2006-1-18&Gericht=bgh&anz=13&nr=35739&pos=7'},
   {title:'BGH VIII ZR 141/17',url:'https://juris.bundesgerichtshof.de/cgi-bin/rechtsprechung/document.py?Art=en&Blank=1.pdf&Datum=2019-7-24&Gericht=bgh&anz=18&nr=98242&pos=10'},
-  {title:'BGH VIII ZR 141/17 - public federal HTML API',url:'https://testphase.rechtsinformationen.bund.de/v1/case-law/KORE313112019.html'}
+  {title:'BGH VIII ZR 141/17 - public federal HTML API',url:'https://testphase.rechtsinformationen.bund.de/v1/rechtsprechung/KORE313112019.html'}
 ]
 const observations=[]
 const fetched=await retrieveOfficialEvidence(items,['bundesgerichtshof.de','rechtsinformationen.bund.de'],{fetchImpl:async(url,options)=>{
