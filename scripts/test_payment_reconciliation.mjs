@@ -35,6 +35,22 @@ assert.equal(noInference.invoices.length,0)
 assert.equal(noInference.payments.length,0)
 const noPartial=extractReconciliationEntries({caseItem,documents:[invoice('i','RG-2026-004','1.200')]})
 assert.equal(noPartial.invoices.length,0)
+
+const csvStatement=statement('csv1',[
+ '"Buchungstag";"Betrag";"Verwendungszweck";"Währung"',
+ '"04.12.2026";"-1.200,00";"Lieferung, RG-2026-004";"EUR"',
+ '"05.12.2026";"-90,00";"Nicht zugeordnet; Büromaterial";"EUR"'
+])
+const csvResult=reconcileInvoicePayments({caseItem,documents:[docs[0],csvStatement]})
+assert.equal(csvResult.payments.length,2)
+assert.equal(csvResult.findings[0].status,'candidate_review')
+assert.equal(csvResult.unassignedPayments.length,1)
+assert.equal(csvResult.payments[0].line,2)
+const nonEuro=statement('csv2',['Buchungstag;Betrag;Verwendungszweck;Währung','04.12.2026;-1.200,00;RG-2026-004;USD'])
+assert.equal(extractReconciliationEntries({caseItem,documents:[nonEuro]}).payments.length,0)
+const unrelatedTable=statement('csv3',['Name;Wert;Text','Muster;1.200,00;RG-2026-004'])
+assert.equal(extractReconciliationEntries({caseItem,documents:[unrelatedTable]}).payments.length,0)
+
 import fs from 'node:fs'
 const ui=fs.readFileSync(new URL('../app/modules/cases/CaseCompletionPanels.js',import.meta.url),'utf8')
 assert.match(ui,/data-payment-reconciliation="review-only"/)
