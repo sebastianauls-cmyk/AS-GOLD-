@@ -88,7 +88,7 @@ const continuityLabels = {
 export function BusinessContinuityPanel({language='de',item,documents=[],assessments=[],onAddDocument,onOpenDocument,onAssess}){
   const copy = continuityLabels[language] || continuityLabels.en
   const result = useMemo(() => buildBusinessContinuity({caseItem:item||{},documents,assessments}),[item,documents,assessments])
-  const documentById = new Map(documents.map(document => [document.id,document]))
+  const documentById = new Map(documents.filter(document => document.case_id === item?.id && (!item?.owner_id || document.owner_id === item.owner_id)).map(document => [document.id,document]))
   return <section className="detailCard businessContinuity" data-business-continuity="read-only">
     <div className="detailCardHead"><div><h3>{copy.title}</h3></div><strong>{copy.open}: {result.issues.length}</strong></div>
     <p>{copy.lead}</p>
