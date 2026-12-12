@@ -28,10 +28,10 @@ export const germanAuthorityRules = Object.freeze([
   evidence:['Reguläre Anmeldung mit Meldegrund','Abmeldung mit Meldegrund','Übermittlungs- und Stornobestätigung','Beschäftigungsbeginn und -ende'],
   review:'Sofortmeldung ersetzt reguläre An- und Abmeldungen nicht; insbesondere § 6–8 DEÜV prüfen.'},
  {id:'customs_request',domain:'customs',label:'Prüfungsanfrage des Zolls',
-  source:'https://www.gesetze-im-internet.de/schwarzarbg_2004/__3.html',
+  source:'https://www.gesetze-im-internet.de/schwarzarbg_2004/__5.html',
   applicability:'Only actual and relevant requests within the authority’s powers',
   evidence:['Originalanfrage mit Aktenzeichen','angeforderte Unterlagen','Person und Beschäftigungszeitraum','Rückfrage und Antwortentwurf','interne Freigabe und Versandnachweis'],
-  review:'Keine automatische Übermittlung; nur erforderliche Daten nach Rollen-/Berechtigungsprüfung und menschlicher Freigabe.'}
+  review:'§5 SchwarzArbG: relevante Unterlagen und Auskünfte bereitstellen; besondere Auskunftsverweigerungsrechte und elektronische Datenanforderungen fachlich prüfen. Keine automatische Übermittlung.'}
 ])
 export function evidenceChecklistFor(domain){
  return germanAuthorityRules.filter(rule=>rule.domain===domain)
