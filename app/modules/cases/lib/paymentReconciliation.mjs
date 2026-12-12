@@ -16,6 +16,45 @@ const invoiceTotal = /(?:Rechnungsbetrag|Gesamtbetrag|Zahlbetrag|Total\s*due)\s*
 // All three fields must be explicit on one row; free-form bank paragraphs
 // are deliberately ignored rather than creating speculative transactions.
 const bookingRow = /^\s*(?:Buchung|Booking)\s*:\s*(\d{2}\.\d{2}\.\d{4})\s*\|\s*([+-]?\d[\d.\s]*,\d{2})\s*(?:€|EUR)\s*\|\s*(?:Verwendungszweck|Reference)\s*:\s*(.+?)\s*$/i
+// Narrow CSV support for statements with explicit, uniquely named columns.
+// Quoted semicolons and escaped quote marks are handled; no heuristic columns.
+function csvRows(text){
+  const rows=[];let row=[],cell='',quoted=false
+  for(let i=0;i<text.length;i++){
+    const ch=text[i]
+    if(ch==='"'){
+      if(quoted && text[i+1]==='"'){cell+='"';i++}
+      else quoted=!quoted
+    }else if(ch===';'&&!quoted){row.push(cell);cell=''}
+    else if((ch==='\n'||ch==='\r')&&!quoted){
+      if(ch==='\r'&&text[i+1]==='\n')i++
+      row.push(cell);if(row.some(value=>value.trim()))rows.push(row)
+      row=[];cell=''
+    }else cell+=ch
+  }
+  if(quoted)return []
+  row.push(cell);if(row.some(value=>value.trim()))rows.push(row)
+  return rows
+}
+function bankCsvEntries(doc){
+  const rows=csvRows(String(doc.extracted_text||'').replace(/^\uFEFF/,''))
+  if(rows.length<2)return []
+  const headers=rows[0].map(value=>value.trim().toLocaleLowerCase('de-DE'))
+  const find=names=>headers.findIndex(value=>names.includes(value))
+  const dateIndex=find(['buchungstag','buchungsdatum','booking date'])
+  const amountIndex=find(['betrag','amount'])
+  const purposeIndex=find(['verwendungszweck','reference','buchungstext'])
+  const currencyIndex=find(['währung','waehrung','currency'])
+  if([dateIndex,amountIndex,purposeIndex].some(index=>index<0)||new Set([dateIndex,amountIndex,purposeIndex]).size!==3)return []
+  return rows.slice(1).flatMap((row,index)=>{
+    const date=norm(row[dateIndex]),money=amount(row[amountIndex]),purpose=norm(row[purposeIndex])
+    if(!/^\d{2}\.\d{2}\.\d{4}$/.test(date)||money===null||money===0||!purpose)return []
+    if(currencyIndex>=0 && norm(row[currencyIndex]).toUpperCase()!=='EUR')return []
+    const references=[...purpose.matchAll(/\b[A-Za-z0-9][A-Za-z0-9_./-]{2,50}\b/g)].map(match=>ref(match[0]))
+    return [{...docInfo(doc),line:index+2,date,amountCents:money,
+      references:[...new Set(references)],evidence:row.join(';')}]
+  })
+}
 const sameScope=(doc,caseItem)=>Boolean(caseItem?.id) && doc?.case_id===caseItem.id &&
   (!caseItem.owner_id || doc.owner_id===caseItem.owner_id)
 const docInfo=doc=>({id:String(doc.id),title:norm(doc.title)||'Dokument',updatedAt:doc.updated_at||null})
@@ -28,6 +67,8 @@ export function extractReconciliationEntries({caseItem={},documents=[]}={}){
     if(number&&total&&amount(total[1])!==null&&amount(total[1])>0)
       invoices.push({...docInfo(doc),reference:ref(number[1]),amountCents:amount(total[1]),
         evidence:{number:number[0],amount:total[0]}})
+    const csvBookings=bankCsvEntries(doc)
+    if(csvBookings.length){payments.push(...csvBookings);continue}
     const lines=text.split(/\r?\n/)
     for(let line=0;line<lines.length;line++){
       const match=lines[line].match(bookingRow)
