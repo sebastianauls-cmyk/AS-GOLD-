@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {matchSageBankExports} from '../app/modules/cases/lib/sageBankReconciliation.mjs'
 const bank=(rows)=>[
 'Index,Auftragskonto,Buchungstag,Valutadatum,Buchungstext,Verwendungszweck,Glaeubiger ID,Mandatsreferenz,Kundenreferenz (End-to-End),Sammlerreferenz,Lastschrift Ursprungsbetrag,Auslagenersatz Ruecklastschrift,Beguenstigter/Zahlungspflichtiger,Kontonummer/IBAN,BIC (SWIFT-Code),Betrag,Waehrung,Info,Kategorie',
-...rows.map(([date,amount,reference])=>'0,TEST,'+date+' 00:00:00,'+date+' 00:00:00,BUCHUNG,"'+reference+'",,,,,,,Firma,,,,',amount+',EUR,Umsatz gebucht,')
+...rows.map(([date,amount,reference])=>'0,TEST,'+date+' 00:00:00,'+date+' 00:00:00,BUCHUNG,"'+reference+'",,,,,,,Firma,,,',amount+',EUR,Umsatz gebucht,')
 ].join('\n')
 const journal=(rows)=>[
 'Index,Buchungsjournal,Datum,TAN,Nummer,Konto,Personenkonto,Gegenkonto,Buchungstext,Dokumentdatum,Dokumentnummer,Währung,Soll,Haben',
