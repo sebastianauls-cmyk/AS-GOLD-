@@ -1,20 +1,20 @@
 import assert from 'node:assert/strict'
 import {auditClosingPeriod} from '../app/modules/cases/lib/accountingClosingAudit.mjs'
 const p=auditClosingPeriod({
- bankOpeningCents:7866,bankReceiptsCents:6540442,bankPaymentsCents:6345836,
- bankClosingCents:202472,sageBankCents:3158903,
- unpostedBankMovements:113,unpostedNetCents:-2956431,
- accounts:{'1509':{debitCents:2194995,creditCents:4891361,sourceVerified:true,economicOwnerVerified:false}},
- cashOpeningCents:150000,cashClosingCents:100000,
+ bankOpeningCents:1000,bankReceiptsCents:20000,bankPaymentsCents:15000,
+ bankClosingCents:6000,sageBankCents:12000,
+ unpostedBankMovements:4,unpostedNetCents:-6000,
+ accounts:{'9001':{debitCents:4000,creditCents:9000,sourceVerified:true,economicOwnerVerified:false}},
+ cashOpeningCents:5000,cashClosingCents:3000,
  cashMovementsVerified:false,stockCountVerified:false,
- allocations:[{amountCents:4890000,sourceVerified:true,ownerVerified:false,purposeVerified:false}]
+ allocations:[{amountCents:12000,sourceVerified:true,ownerVerified:false,purposeVerified:false}]
 })
-assert.equal(p.calculatedBankCents,202472)
-assert.equal(p.differenceCents,-2956431)
+assert.equal(p.calculatedBankCents,6000)
+assert.equal(p.differenceCents,-6000)
 assert.ok(p.checks.find(c=>c.key==='bank_continuity').pass)
 assert.ok(p.checks.find(c=>c.key==='bank_ledger_difference').pass)
 assert.equal(p.checks.find(c=>c.key==='journal_completeness').pass,false)
-assert.equal(p.accountChecks[0].postedNetCents,-2696366)
+assert.equal(p.accountChecks[0].postedNetCents,-5000)
 assert.equal(p.accountChecks[0].classificationPending,true)
 assert.equal(p.unverifiedAllocations.length,1)
 assert.equal(p.closingReady,false)
