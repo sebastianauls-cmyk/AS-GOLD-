@@ -42,4 +42,12 @@ assert.equal(unread.complete,false)
 const noEvidence=buildBusinessContinuity({caseItem,documents:[],assessments:[]})
 assert.equal(noEvidence.complete,false)
 assert.equal(noEvidence.requiresHumanReview,true)
+
+import fs from 'node:fs'
+const ui = fs.readFileSync(new URL('../app/modules/cases/CaseCompletionPanels.js', import.meta.url), 'utf8')
+assert.match(ui, /data-business-continuity="read-only"/)
+assert.match(ui, /<BusinessContinuityPanel language=\{language\}/)
+assert.match(ui, /buildBusinessContinuity\(\{caseItem:item\|\|\{\},documents,assessments\}\)/)
+assert.doesNotMatch(ui, /data-business-continuity="read-only"[\\s\\S]*?supabase\\.from\(/)
+
 console.log('Business continuity: isolation, evidence revisions, open questions and history passed.')
