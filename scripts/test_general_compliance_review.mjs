@@ -31,7 +31,7 @@ assert.throws(()=>reviewMatter(item,{reviewer:'First',reviewedAt:'2026-12-12',
  note:'Reviewed the source documents',currentSourceRevisions:{...versions,social:'v6'}}),/Stale/)
 const reviewed=reviewMatter(item,{reviewer:'First',reviewedAt:'2026-12-12',
  note:'Checked the filed notice against existing payroll records.',currentSourceRevisions:versions})
-assert.throws(()=>updateReviewMatter(reviewed,{reason:'Override'}),/immutable/)
+assert.throws(()=>updateReviewMatter(reviewed,{reason:'Override'}),/cannot be modified/)
 assert.throws(()=>approveMatter(reviewed,{approver:'First',approvedAt:'2026-12-12',
  reason:'Reviewed the proposed follow up.',currentSourceRevisions:versions}),/Independent/)
 const approved=approveMatter(reviewed,{approver:'Second',approvedAt:'2026-12-12',
