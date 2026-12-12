@@ -23,7 +23,7 @@ export default function ComplianceReviewGuide(){
   ?'Beschäftigung begonnen: Zeitraum, tatsächlich geleistete Arbeit, mögliche Entgeltansprüche und An-/Abmeldungen einzeln prüfen.'
   :'Ungeklärt, ob die Beschäftigung aufgenommen wurde: Vertrag, Einsatzplanung, Kommunikation, Zeiterfassung und Meldebelege abgleichen.'
  return <main style={{maxWidth:1000,margin:'0 auto',padding:'30px 18px 70px',fontFamily:'system-ui,sans-serif',color:'#152334'}}>
-  <h1>AS Gold – Prüfnachweise für Unternehmen</h1>
+  <h1>ASH Workspace Gold – Prüfnachweise für Unternehmen</h1>
   <p>Neutrale Vorbereitung für Buchhaltung, Personal, Sozialversicherung, Finanzamt, Zoll und andere Behörden. Die Angaben dienen als Arbeits- und Prüfliste, nicht als verbindliche Rechtsbewertung. Es erfolgt keine Übermittlung.</p>
   <label style={{display:'block',margin:'20px 0'}}>Prüfbereich <select value={category} onChange={event=>setCategory(event.target.value)} style={{marginLeft:8,padding:8}}>{cats.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
   {['customs','employment','payroll','social_insurance'].includes(category)&&<section style={{padding:18,border:'1px solid #d5dbe2',borderRadius:12,marginBottom:20}}>
