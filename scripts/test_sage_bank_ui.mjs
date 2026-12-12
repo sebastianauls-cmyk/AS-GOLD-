@@ -4,7 +4,7 @@ const page=fs.readFileSync(new URL('../app/werkzeuge/sage-bank/page.js',import.m
 assert.match(page, /'use client'/)
 assert.match(page,/matchSageBankExports/)
 assert.match(page,/\.text\(\)/)
-assert.match(page,/result\.missingInSage/)
+assert.match(page,/result\?\.missingInSage/)
 assert.match(page,/sourceLine/)
 assert.match(page,/reviewRequired|Originale müssen vor einer Freigabe geprüft/)
 assert.doesNotMatch(page,/\bfetch\s*\(|\bXMLHttpRequest\b|\bsupabase\b|\bcreateAssessmentRecord\b/)
