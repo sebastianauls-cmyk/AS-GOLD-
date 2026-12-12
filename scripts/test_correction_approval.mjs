@@ -12,7 +12,7 @@ assert.throws(()=>editCorrectionDraft(original,{ownerId:'tenant-2'}),/protected/
 let draft=editCorrectionDraft(original,{sollAccount:'4210',habenAccount:'1200',
   reason:'Abgleich Mietbeleg und Bankbewegung; wirtschaftliche Zuordnung noch separat freigegeben.',
   evidenceReference:'Beleg Mietrechnung 2025-12; Original-Bank-CSV Zeile 27',
-  economicOwner:'Dragons GmbH',vatTreatment:'no_vat'})
+  economicOwner:'Musterbetrieb GmbH',vatTreatment:'no_vat'})
 assert.throws(()=>submitCorrectionForReview(draft,{reviewer:'Pruefer 1',reviewedAt:'2026-12-12',
   sourceRevision:'revision-v2',reviewNote:'Beleg und Buchung verglichen'}),/stale/)
 const reviewed=submitCorrectionForReview(draft,{reviewer:'Pruefer 1',reviewedAt:'2026-12-12',
