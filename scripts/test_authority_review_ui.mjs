@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import {germanAuthorityRules,evidenceChecklistFor} from '../app/modules/cases/lib/germanAuthorityEvidenceRules.mjs'
 const ids=new Set(germanAuthorityRules.map(x=>x.id))
-for(const expected of ['sofortmeldung','employment_nonstart','working_time','payroll','regular_reporting','customs_request'])assert.ok(ids.has(expected))
+for(const expected of ['sofortmeldung','employment_nonstart','working_time','payroll','regular_reporting','customs_request','wage_without_work'])assert.ok(ids.has(expected))
 for(const rule of germanAuthorityRules){
  assert.match(rule.source,/^https:\/\//)
  assert.ok(rule.evidence.length>0)
