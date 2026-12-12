@@ -12,7 +12,7 @@ const amount = raw => {
   return Number.isSafeInteger(result)?result:null
 }
 const invoiceNumber = /(?:Rechnungs(?:nummer|nr\.?)|Invoice\s*(?:No\.?|Number))\s*[:#]?\s*([A-Za-z0-9][A-Za-z0-9_./-]{2,50})/i
-const invoiceTotal = /(?:Rechnungsbetrag|Gesamtbetrag|Zahlbetrag|Total\s*due)\s*[:=]?\s*(\d[\d.\s]*,\d{2})\s*(?:€|EUR)\b?/i
+const invoiceTotal = /(?:Rechnungsbetrag|Gesamtbetrag|Zahlbetrag|Total\s*due)\s*[:=]?\s*(\d[\d.\s]*,\d{2})\s*(?:€|EUR)/i
 // All three fields must be explicit on one row; free-form bank paragraphs
 // are deliberately ignored rather than creating speculative transactions.
 const bookingRow = /^\s*(?:Buchung|Booking)\s*:\s*(\d{2}\.\d{2}\.\d{4})\s*\|\s*([+-]?\d[\d.\s]*,\d{2})\s*(?:€|EUR)\s*\|\s*(?:Verwendungszweck|Reference)\s*:\s*(.+?)\s*$/i
