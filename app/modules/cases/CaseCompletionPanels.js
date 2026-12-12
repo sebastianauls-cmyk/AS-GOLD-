@@ -10,6 +10,7 @@ import { buildProfessionalHandoff, handoffPriority } from '../lib/v40Professiona
 import { analyzeCaseConsistency } from '../lib/v41CaseConsistency.mjs'
 import { documentTimelineEntry } from './lib/caseIntelligence.mjs'
 import { buildBusinessContinuity } from './lib/businessContinuity.mjs'
+import { reconcileInvoicePayments } from './lib/paymentReconciliation.mjs'
 import { documentDateLabel,timelineDateCopy } from './lib/timelineDateCopy.mjs'
 
 const labels={
@@ -113,9 +114,36 @@ export function BusinessContinuityPanel({language='de',item,documents=[],assessm
   </section>
 }
 
+
+const reconciliationCopy = {
+  de: {title:'Rechnungs- und Zahlungsabgleich',lead:'Nur ausdrücklich erkannte Rechnungsnummern und Bankbuchungen werden als Prüfkandidaten gegenübergestellt. Keine automatische Zahlungsbestätigung oder Buchung.',invoice:'Rechnung',bookings:'Bankbuchungen',candidates:'Mögliche Zuordnungen',unassigned:'Buchungen ohne Rechnungsbezug',no_reference_match:'Keine passende Buchungsreferenz',duplicate_invoice_reference:'Rechnungsnummer mehrfach verwendet',multiple_payments_review:'Mehrere Buchungen: Teilzahlungen oder Doppelbuchung prüfen',amount_mismatch:'Betrag weicht ab',candidate_review:'Referenz und Betrag stimmen überein – manuell prüfen',empty:'Keine eindeutig auslesbaren Rechnungs- und Buchungsdaten vorhanden.',source:'Beleg öffnen',check:'Quelle und Zahlungsrichtung vor einer Freigabe prüfen. Eine bloße Betragsgleichheit genügt nicht.'},
+  en: {title:'Invoice and bank booking review',lead:'Only explicit invoice IDs and bank booking rows are compared as review candidates. No automatic settlement or posting.',invoice:'Invoice',bookings:'Bank entries',candidates:'Possible matches',unassigned:'Unassigned bookings',no_reference_match:'No matching bank reference',duplicate_invoice_reference:'Duplicate invoice reference',multiple_payments_review:'Multiple bookings: review partial or duplicate payments',amount_mismatch:'Amount differs',candidate_review:'Reference and amount align – manual review required',empty:'No explicit invoice/booking fields available.',source:'Open source',check:'Check the original and payment direction before approval. An amount match alone is insufficient.'}
+}
+export function PaymentReconciliationPanel({language='de',item,documents=[],onOpenDocument}){
+  const copy=reconciliationCopy[language]||reconciliationCopy.en
+  const result=useMemo(()=>reconcileInvoicePayments({caseItem:item||{},documents}),[item,documents])
+  const sourceDocuments=new Map(documents.filter(document=>document.case_id===item?.id&&(!item?.owner_id||document.owner_id===item.owner_id)).map(document=>[document.id,document]))
+  const open=id=>{const document=sourceDocuments.get(id);if(document)onOpenDocument?.(document)}
+  const money=cents=>(cents/100).toLocaleString(language==='de'?'de-DE':'en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' EUR'
+  return <section className="detailCard paymentReconciliation" data-payment-reconciliation="review-only">
+    <div className="detailCardHead"><div><h3>{copy.title}</h3></div><strong>{copy.candidates}: {result.summary.candidates}</strong></div>
+    <p>{copy.lead}</p>
+    <div className="v41Metrics" aria-label={copy.title}><span><b>{copy.invoice}</b><strong>{result.summary.invoices}</strong></span><span><b>{copy.bookings}</b><strong>{result.summary.bookings}</strong></span><span><b>{copy.unassigned}</b><strong>{result.unassignedPayments.length}</strong></span></div>
+    {result.findings.length?<ul>{result.findings.map((finding,index)=><li key={finding.invoice.id+'-'+index}>
+      <b>{finding.invoice.reference} · {money(finding.invoice.amountCents)}</b> — {copy[finding.status]}
+      {onOpenDocument&&<button type="button" className="secondary" onClick={()=>open(finding.invoice.id)}>{copy.source}</button>}
+      {finding.candidates.length?<ul>{finding.candidates.map((booking,i)=><li key={booking.id+'-'+booking.line+'-'+i}>
+        {booking.date} · {money(booking.amountCents)} · {booking.title} ({booking.line})
+        {onOpenDocument&&<button type="button" className="secondary" onClick={()=>open(booking.id)}>{copy.source}</button>}
+      </li>)}</ul>:null}
+    </li>)}</ul>:<p>{copy.empty}</p>}
+    <small>{copy.check}</small>
+  </section>
+}
+
 export function CaseCompletionPanels({language='de',outputLanguage='de',item,documents=[],assessments=[],onEdit,onAddDocument,onOpenDocument,onAssess}){
   const result=useMemo(()=>analyzeCaseConsistency({caseItem:item||{},documents,assessments:currentAssessments(assessments)}),[item,documents,assessments])
-  return <><ProfessionalHandoffPanel language={language} outputLanguage={outputLanguage} item={item} documents={documents} assessments={assessments}/><CaseConsistencyPanel language={language} result={result}/><BusinessContinuityPanel language={language} item={item} documents={documents} assessments={assessments} onAddDocument={onAddDocument} onOpenDocument={onOpenDocument} onAssess={onAssess}/><ActionableGapsPanel language={language} result={result} documents={documents} onEdit={onEdit} onAddDocument={onAddDocument} onOpenDocument={onOpenDocument} onAssess={onAssess}/></>
+  return <><ProfessionalHandoffPanel language={language} outputLanguage={outputLanguage} item={item} documents={documents} assessments={assessments}/><CaseConsistencyPanel language={language} result={result}/><BusinessContinuityPanel language={language} item={item} documents={documents} assessments={assessments} onAddDocument={onAddDocument} onOpenDocument={onOpenDocument} onAssess={onAssess}/><PaymentReconciliationPanel language={language} item={item} documents={documents} onOpenDocument={onOpenDocument}/><ActionableGapsPanel language={language} result={result} documents={documents} onEdit={onEdit} onAddDocument={onAddDocument} onOpenDocument={onOpenDocument} onAssess={onAssess}/></>
 }
 
 export function V40ProfessionalHandoff(){return null}
