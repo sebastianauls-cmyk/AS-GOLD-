@@ -83,7 +83,8 @@ export function canExportCorrection(item,{sourceRevision}={}){
 }
 export function approvedCorrectionExport(items=[],sourceRevisions={}){
   // Must fail as a whole; never silently drop unapproved corrections.
-  if(!items.length||items.some(x=>!canExportCorrection(x,{sourceRevision:sourceRevisions[x.sourceDocumentId]})))
+  if(!items.length||new Set(items.map(x=>x.ownerId)).size!==1||new Set(items.map(x=>x.caseId)).size!==1||
+    items.some(x=>!canExportCorrection(x,{sourceRevision:sourceRevisions[x.sourceDocumentId]})))
     throw Error('Unapproved, changed or incomplete correction – export blocked')
   // CSV is review-only, not a Sage-import or journal posting interface.
   const safe=x=>'"'+clean(x).replace(/^[=+\-@\t\r]/,'\u0027$&').replace(/"/g,'""')+'"'
