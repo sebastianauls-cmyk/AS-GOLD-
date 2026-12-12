@@ -9,6 +9,7 @@ import { assessmentEvidenceText } from './lib/assessmentEvidenceText.mjs'
 import { buildProfessionalHandoff, handoffPriority } from '../lib/v40ProfessionalHandoff.mjs'
 import { analyzeCaseConsistency } from '../lib/v41CaseConsistency.mjs'
 import { documentTimelineEntry } from './lib/caseIntelligence.mjs'
+import { buildBusinessContinuity } from './lib/businessContinuity.mjs'
 import { documentDateLabel,timelineDateCopy } from './lib/timelineDateCopy.mjs'
 
 const labels={
@@ -80,9 +81,41 @@ export function ActionableGapsPanel({language='de',result,onEdit,onAddDocument,o
   return <section className="detailCard v42Actions" data-v42-actions="direct"><div className="detailCardHead"><div><h3>{copy.actionsTitle}</h3><p>{copy.actionsLead}</p></div></div>{tasks.length?<div className="v42TaskList">{tasks.map((task,index)=>task.kind==='deviation'?<a className="itemRow buttonRow" data-v42-task={index} href="#case-consistency-deviations" key={`${task.gap}-${index}`}><span>{task.label}</span><b>{task.actionLabel||copy.deviation} ›</b></a>:<button type="button" className="itemRow buttonRow" data-v42-task={index} onClick={()=>run(task)} key={`${task.gap}-${index}`}><span>{task.label}</span><b>{task.label&&gapAction(task.gap,copy).label} ›</b></button>)}</div>:<p>✓ {copy.done}</p>}</section>
 }
 
+const continuityLabels = {
+  de: { title:'Kaufmännischer Vorgangsmonitor',lead:'Gespeicherte Quellen und Bewertungen im Zusammenhang prüfen. Der Status ist keine automatische Bestätigung der Richtigkeit.',documents:'Unterlagen',reviews:'Quellengeprüft',history:'Bewertungsstände',open:'Prüfpunkte',actions:'Dokumentierte nächste Schritte',ready:'Keine offenen Prüfpunkte in den vorhandenen Daten',empty:'Noch keine dokumentierten nächsten Schritte',unread:'Text nicht ausgelesen',missing_source:'Quelle fehlt',stale_source:'Quellenversion verändert',pending_review:'Quellenprüfung offen',uncovered:'Noch keine geprüfte Bewertung',no_next_step:'Kritische Bewertung ohne Folgeaktion',boundary:'Vor Nutzung oder Weitergabe sind die Originale durch einen Menschen zu prüfen.' },
+  en: { title:'Business continuity monitor',lead:'Review saved sources and assessments together. This status is not an automatic truth certification.',documents:'Documents',reviews:'Source reviewed',history:'Assessment versions',open:'Review points',actions:'Recorded next steps',ready:'No open review points in the available records',empty:'No recorded next steps yet',unread:'Text not extracted',missing_source:'Source missing',stale_source:'Source revision changed',pending_review:'Source review pending',uncovered:'No reviewed assessment yet',no_next_step:'Critical assessment without follow-up',boundary:'A person must verify originals before relying on or sharing results.' }
+}
+export function BusinessContinuityPanel({language='de',item,documents=[],assessments=[],onAddDocument,onOpenDocument,onAssess}){
+  const copy = continuityLabels[language] || continuityLabels.en
+  const result = useMemo(() => buildBusinessContinuity({caseItem:item||{},documents,assessments}),[item,documents,assessments])
+  const documentById = new Map(documents.map(document => [document.id,document]))
+  return <section className="detailCard businessContinuity" data-business-continuity="read-only">
+    <div className="detailCardHead"><div><h3>{copy.title}</h3></div><strong>{copy.open}: {result.issues.length}</strong></div>
+    <p>{copy.lead}</p>
+    <div className="v41Metrics" aria-label={copy.title}>
+      <span><b>{copy.documents}</b><strong>{result.documentCount}</strong></span>
+      <span><b>{copy.reviews}</b><strong>{result.reviewedCount}/{result.assessmentCount}</strong></span>
+      <span><b>{copy.history}</b><strong>{result.historicalAssessmentCount}</strong></span>
+    </div>
+    <h4>{copy.open}</h4>
+    {result.issues.length ? <ul>{result.issues.map((issue,index)=><li key={issue.type+'-'+issue.documentId+'-'+issue.assessmentId+'-'+index}>
+      <b>{copy[issue.type] || issue.type}:</b> {issue.title}{issue.documentId && documentById.has(issue.documentId) && onOpenDocument ? <button type="button" className="secondary" onClick={()=>onOpenDocument(documentById.get(issue.documentId))}>{copy.documents}</button> : null}
+    </li>)}</ul> : <p>{result.complete ? copy.ready : copy.lead}</p>}
+    <h4>{copy.actions}</h4>
+    {result.followups.length ? <ul>{result.followups.map((entry,index)=><li key={entry.id+'-'+index}>
+      <b>{entry.title}:</b> {entry.action} ({copy[entry.sourceStatus] || entry.sourceStatus})
+    </li>)}</ul> : <p>{copy.empty}</p>}
+    <div className="documentReviewActions">
+      {onAddDocument && <button type="button" className="secondary" onClick={onAddDocument}>{copy.documents} +</button>}
+      {onAssess && <button type="button" className="secondary" onClick={onAssess}>{copy.reviews}</button>}
+    </div>
+    <small>{copy.boundary}</small>
+  </section>
+}
+
 export function CaseCompletionPanels({language='de',outputLanguage='de',item,documents=[],assessments=[],onEdit,onAddDocument,onOpenDocument,onAssess}){
   const result=useMemo(()=>analyzeCaseConsistency({caseItem:item||{},documents,assessments:currentAssessments(assessments)}),[item,documents,assessments])
-  return <><ProfessionalHandoffPanel language={language} outputLanguage={outputLanguage} item={item} documents={documents} assessments={assessments}/><CaseConsistencyPanel language={language} result={result}/><ActionableGapsPanel language={language} result={result} documents={documents} onEdit={onEdit} onAddDocument={onAddDocument} onOpenDocument={onOpenDocument} onAssess={onAssess}/></>
+  return <><ProfessionalHandoffPanel language={language} outputLanguage={outputLanguage} item={item} documents={documents} assessments={assessments}/><CaseConsistencyPanel language={language} result={result}/><BusinessContinuityPanel language={language} item={item} documents={documents} assessments={assessments} onAddDocument={onAddDocument} onOpenDocument={onOpenDocument} onAssess={onAssess}/><ActionableGapsPanel language={language} result={result} documents={documents} onEdit={onEdit} onAddDocument={onAddDocument} onOpenDocument={onOpenDocument} onAssess={onAssess}/></>
 }
 
 export function V40ProfessionalHandoff(){return null}
