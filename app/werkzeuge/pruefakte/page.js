@@ -10,8 +10,8 @@ const cats=[
  ['bookkeeping','Buchhaltung'],
  ['authority','Behördenanfrage allgemein']
 ]
-const ruleDomains={customs:['customs','social_insurance','payroll'],employment:['social_insurance','payroll','customs'],
- payroll:['payroll','social_insurance'],social_insurance:['social_insurance','payroll'],
+const ruleDomains={customs:['customs','social_insurance','payroll','employment'],employment:['employment','social_insurance','payroll','customs'],
+ payroll:['employment','payroll','social_insurance'],social_insurance:['employment','social_insurance','payroll'],
  tax:['payroll'],bookkeeping:['payroll'],authority:['customs','social_insurance','payroll']}
 export default function ComplianceReviewGuide(){
  const [category,setCategory]=useState('customs')
