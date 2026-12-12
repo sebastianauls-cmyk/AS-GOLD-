@@ -51,7 +51,9 @@ export function reviewMatterIssues(item){
  if(!actions.has(item?.proposedAction))issues.push('missing_action')
  if(clean(item?.reason).length<25)issues.push('missing_reason')
  if(item?.proposedAction==='prepare_response'&&!clean(item.target))issues.push('target_missing')
- if(['employment','payroll','social_insurance','customs'].includes(item?.domain)){
+ if(item?.proposedAction==='no_change'&&(item.observations||[]).some(row=>row.status!=='supported'))issues.push('unresolved_no_change')
+ if(['employment','payroll','social_insurance'].includes(item?.domain) ||
+   (item?.domain==='customs'&&(item?.observations||[]).some(x=>['employment_status','actual_work','social_reporting'].includes(x.kind)))){
   const kinds=new Set((item.observations||[]).map(row=>row.kind))
   // For a work-start or payroll conclusion, distinct evidentiary streams are required.
   for(const key of ['employment_status','actual_work','time_records','payroll','payment','social_reporting'])
